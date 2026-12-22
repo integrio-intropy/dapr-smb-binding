@@ -23,7 +23,7 @@ def test_roundtrip_with_sftp_shapes(lfs):
     b = binding(lfs)
     r = b.invoke("create", b"hello", {"fileName": "a.xml"})
     assert json.loads(r.data) == {"fileName": "a.xml"}
-    assert (r.metadata["fileName"], r.metadata["filePath"]) == ("a.xml", "out/a.xml")
+    assert r.metadata == {"fileName": "a.xml", "filePath": "out/a.xml", "serverAddress": b.cfg.server}
 
     assert b.invoke("get", b"", {"fileName": "a.xml"}).data == b"hello"
     [entry] = json.loads(b.invoke("list", b"", {}).data)
