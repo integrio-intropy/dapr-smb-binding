@@ -52,6 +52,12 @@ Request metadata keys are case-insensitive.
 | `delete` | `fileName` | empty | |
 | `rename` **ext** | `fileName`, `newFileName` | `{"fileName": "<new path>"}` | `fileName`, `filePath` |
 
+Every successful operation also answers with `serverAddress` **ext** in its
+metadata: the host name from the component's `address`, without the port and
+never with credentials. The caller only knows the component's name, so this is
+how its trace can say which server that was (`server.address`). A caller must
+accept that it is missing: Dapr's own SFTP binding does not send it.
+
 `create` creates missing parent folders, as SFTP does. `create` and `rename`
 fail if the target exists. `modTime` is RFC 3339 UTC.
 
