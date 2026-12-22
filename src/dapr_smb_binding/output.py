@@ -45,7 +45,10 @@ class OutputBinding:
             raise SmbError(
                 Kind.INVALID, f'unsupported operation "{operation}"; supported: {", ".join(OPERATIONS)}'
             )
-        return handler(data, md)
+        response = handler(data, md)
+        # Which server answered, so the caller can put it on its span. The host only, never credentials.
+        response.metadata["serverAddress"] = self.cfg.server
+        return response
 
     def _path(self, md: dict[str, str], key: str = "filename") -> str:
         name = md.get(key, "")

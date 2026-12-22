@@ -23,7 +23,7 @@ def test_roundtrip_with_sftp_shapes(lfs):
     b = binding(lfs)
     r = b.invoke("create", b"hello", {"fileName": "a.xml"})
     assert json.loads(r.data) == {"fileName": "a.xml"}
-    assert r.metadata == {"fileName": "a.xml", "filePath": "out/a.xml"}
+    assert (r.metadata["fileName"], r.metadata["filePath"]) == ("a.xml", "out/a.xml")
 
     assert b.invoke("get", b"", {"fileName": "a.xml"}).data == b"hello"
     [entry] = json.loads(b.invoke("list", b"", {}).data)
@@ -31,6 +31,19 @@ def test_roundtrip_with_sftp_shapes(lfs):
 
     b.invoke("delete", b"", {"fileName": "a.xml"})
     assert lfs.files() == []
+
+
+def test_every_operation_names_the_server_without_its_port(lfs):
+    b = binding(lfs, address="fs01.corp.example.com:1445")
+    responses = [
+        b.invoke("create", b"x", {"fileName": "a.xml"}),
+        b.invoke("get", b"", {"fileName": "a.xml"}),
+        b.invoke("list", b"", {}),
+        b.invoke("rename", b"", {"fileName": "a.xml", "newFileName": "b.xml"}),
+        b.invoke("delete", b"", {"fileName": "b.xml"}),
+    ]
+    assert len(responses) == len(OPERATIONS)
+    assert [r.metadata["serverAddress"] for r in responses] == ["fs01.corp.example.com"] * len(OPERATIONS)
 
 
 def test_create_writes_temp_then_renames(lfs):
